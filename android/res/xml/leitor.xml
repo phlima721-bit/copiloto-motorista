@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android" android:description="@string/leitor_desc" android:packageNames="com.ubercab.driver,com.app99.driver,sinet.startup.inDriver" android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged" android:accessibilityFeedbackType="feedbackVisual" android:accessibilityFlags="flagRetrieveInteractiveWindows" android:canRetrieveWindowContent="true" android:notificationTimeout="100" />

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Copiloto</string>
+    <string name="leitor">Copiloto: leitor de ofertas</string>
+    <string name="leitor_desc">Lê na tela da Uber, da 99 e do inDrive o valor, a distância, o tempo, a nota e os endereços da oferta, para mostrar se a corrida compensa. Só avisa: não aceita nem recusa corridas. O que ele lê fica neste aparelho. Desligue aqui quando não estiver trabalhando.</string>
+    <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimaryDark">#00563f</item>
+        <item name="android:statusBarColor">#00563f</item>
+        <item name="android:navigationBarColor">#00563f</item>
+        <item name="android:colorAccent">#00563f</item>
+    </style>
+</resources>
