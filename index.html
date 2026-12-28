@@ -699,7 +699,7 @@ a{color:var(--verde)}
 main{position:relative;overflow:hidden}
 .view{position:absolute;inset:0;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
 .in{max-width:760px;margin:auto;display:grid;gap:18px}
-nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:var(--bg)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:var(--bg)}
 nav button{display:grid;justify-items:center;gap:1px;padding:7px 0 5px;font-size:13px;font-weight:600;color:var(--sub);min-height:56px}
 nav svg{width:24px;height:24px}nav [aria-current=page]{color:var(--verde);box-shadow:inset 0 3px var(--verde)}
 svg.i{width:22px;height:22px;flex:none}svg.i,nav svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -743,6 +743,7 @@ ul{list-style:none;margin:0;padding:0}li{border-bottom:1px solid var(--line)}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:left;padding:11px 0}.it b{font-weight:700}.it span{font-size:14px;color:var(--sub)}.it>:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
 .sec{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
 .vazio{background:var(--fill);border-radius:14px;padding:22px 18px;display:grid;gap:12px;justify-items:start}
+.sem{border-radius:14px;padding:14px 16px;display:grid;gap:10px;border:0}.sem .res{font-size:clamp(20px,6.5vw,30px)}.sem .nums span,.sem small,.sem p{color:inherit}.sem .nums b{font-size:clamp(18px,5.6vw,26px)}.sv{background:#0f7a3a;color:#fff}.sa{background:#ffc800;color:#151a17}.sr{background:#b3261e;color:#fff}.sn{background:var(--fill);color:var(--ink)}.pto{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px}.pto.sn{background:var(--sub)}button:disabled{opacity:.45}.fx{grid-template-columns:1fr}.fx dd{text-align:left;margin-bottom:6px}ol{margin:0;padding-left:22px}ol li{border:0;padding:3px 0}
 .av{background:var(--amarelo);color:#151a17;border-radius:10px;padding:11px 14px;font-weight:600}
 .duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
 .res{font-size:22px;font-weight:800;line-height:1.2}.boa{color:var(--verde)}.ma{color:var(--ruim)}
@@ -772,6 +773,7 @@ dialog form{padding:18px;display:grid;gap:12px}
   <div id="painel" hidden><div class="nums" id="pNums"></div><div class="row"><button class="b" id="pVoz"></button><button class="b" id="pCentro" hidden>Centralizar</button><button class="b y g" id="pFim">Encerrar</button></div></div>
 </section>
 <section id="v-corridas" class="view" hidden><div class="in" id="cCorridas"></div></section>
+<section id="v-ofertas" class="view" hidden><div class="in" id="cOfertas"></div></section>
 <section id="v-gastos" class="view" hidden><div class="in" id="cGastos"></div></section>
 <section id="v-veiculos" class="view" hidden><div class="in" id="cVeiculos"></div></section>
 <section id="v-mais" class="view" hidden><div class="in" id="cMais"></div></section>
@@ -3086,7 +3088,7 @@ var qrcode = function() {
 <script>'use strict';
 /* ===== Dados (ficam só neste aparelho) ===== */
 const CHAVE='copiloto-v1';
-const vazio=()=>({v:1,veiculos:[],ativo:null,comb:null,precos:{},corridas:[],gastos:[],turnos:[],turno:null,favs:[],docs:[],metas:{dia:0,km:0,hora:0,dias:24},pix:{},carro:null,tema:'auto',voz:true,medidor:null});
+const vazio=()=>({v:1,veiculos:[],ativo:null,comb:null,precos:{},corridas:[],gastos:[],turnos:[],turno:null,favs:[],docs:[],ofertas:[],metas:{dia:0,km:0,hora:0,dias:24},pix:{},carro:null,tema:'auto',voz:true,medidor:null});
 let S=vazio();
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&s.v)S={...S,...s}}catch(e){}
 let avisouErro=false;
@@ -3142,18 +3144,14 @@ function consumo(v,c,vel){const k=v.cons[c],cid=k.cid||k.est,est=k.est||k.cid,f=
 function custo(km,min,v=veic(),c=combAtivo(v)){
   if(!v||!c)return null;const kml=consumo(v,c,min?km/(min/60):35),litros=km/kml,preco=S.precos[c]||0;
   const comb=litros*preco,desg=km*(v.desgaste||0);return{c,kml,litros,preco,comb,desg,total:comb+desg}}
-function avaliar(valor,km,min,cst){const h=min/60,lucro=valor-cst,pk=km?valor/km:0,ph=h?lucro/h:0,m=S.metas;
-  const ok=[m.km?pk>=m.km:null,m.hora?ph>=m.hora:null].filter(x=>x!==null);
-  let t,c;if(lucro<=0){t='Prejuízo';c='ma'}else if(!ok.length){t=`Sobra ${rs(lucro)}`;c='boa'}else if(ok.every(Boolean)){t='Vale a pena';c='boa'}else if(ok.some(Boolean)){t='No limite';c=''}else{t='Abaixo das suas metas';c='ma'}
-  return{t,c,lucro,pk,ph}}
-const htmlAval=a=>`<div><p class="res ${a.c}">${a.t}</p><small>Lucro ${rs(a.lucro)} • ${rs(a.pk)}/km • lucro de ${rs(a.ph)}/h</small></div>`;
+const htmlAval=r=>`<div class="sem ${COR[r.cor][1]}"><p class="res">${r.cor==='n'?`Sobra ${rs(r.lucro)}`:COR[r.cor][0]}</p><small>Lucro ${rs(r.lucro)} • ${rs(r.pk)}/km • lucro de ${rs(r.ph)}/h</small></div>`;
 /* ===== Navegação entre telas ===== */
-const TELAS=[['mapa','Rotas','<path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4zM9 4v13M15 7v13"/>'],['corridas','Corridas','<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>'],['gastos','Gastos','<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 8h4M14 11h2a2 2 0 0 1 2 2v3a1.500 1.500 0 0 0 3 0V9l-3-3"/>'],['veiculos','Veículos','<path d="M4 16v-3l2-6a2 2 0 0 1 2-1.500h8A2 2 0 0 1 18 7l2 6v3M3 13h18v4H3zM6 17v2M18 17v2"/>'],['mais','Ferramentas','<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>']];
+const TELAS=[['mapa','Rotas','<path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4zM9 4v13M15 7v13"/>'],['ofertas','Ofertas','<rect x="8" y="2" width="8" height="20" rx="4"/><circle cx="12" cy="7" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="12" cy="17" r="1.500"/>'],['corridas','Corridas','<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>'],['gastos','Gastos','<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 8h4M14 11h2a2 2 0 0 1 2 2v3a1.500 1.500 0 0 0 3 0V9l-3-3"/>'],['veiculos','Veículos','<path d="M4 16v-3l2-6a2 2 0 0 1 2-1.500h8A2 2 0 0 1 18 7l2 6v3M3 13h18v4H3zM6 17v2M18 17v2"/>'],['mais','Mais','<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>']];
 let tela='mapa';
 $('nav').innerHTML=TELAS.map(t=>`<button data-t="${t[0]}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)ir(b.dataset.t)};
 function ir(t){tela=t;TELAS.forEach(x=>$('v-'+x[0]).hidden=x[0]!==t);document.querySelectorAll('#nav button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));desenhar();if(t==='mapa')mapa.invalidateSize()}
-function desenhar(){({mapa:dMapa,corridas:dCorridas,gastos:dGastos,veiculos:dVeiculos,mais:dMais})[tela]()}
+function desenhar(){({mapa:dMapa,ofertas:dOfertas,corridas:dCorridas,gastos:dGastos,veiculos:dVeiculos,mais:dMais})[tela]()}
 const mq=matchMedia('(prefers-color-scheme:dark)');
 function tema(){const r=document.documentElement;if(S.tema==='auto')r.removeAttribute('data-theme');else r.dataset.theme=S.tema;r.classList.toggle('escuro',S.tema==='dark'||(S.tema==='auto'&&mq.matches))}
 mq.addEventListener('change',tema);tema();
@@ -3258,7 +3256,7 @@ function dRes(){
   <dl><dt>${nf(r.c.litros,2)} ${COMB[r.c.c][1]} de ${COMB[r.c.c][0].toLowerCase()} (${nf(r.c.kml)} km/${COMB[r.c.c][1]})</dt><dd>${rs(r.c.comb)}</dd><dt>Desgaste do carro</dt><dd>${rs(r.c.desg)}</dd><dt>Pedágio</dt><dd>${rs(pedagio)}</dd><dt class="tot">Custo da viagem</dt><dd class="tot">${rs(r.total)}</dd>${S.metas.km||S.metas.hora?`<dt>Cobrar pelo menos, pelas suas metas</dt><dd>${rs(Math.max((S.metas.km||0)*r.km,(S.metas.hora||0)*r.min/60+r.total))}</dd>`:''}</dl>
   <label>Quanto vão te pagar? (R$)<input id="rO" inputmode="decimal" value="${paraCampo(oferta||'')}" placeholder="Valor da corrida"></label><div id="rA"></div>`}`;
   dAval()}
-function dAval(){if(!$('rA'))return;const r=contaRota(rotas[sel]);$('rA').innerHTML=oferta?htmlAval(avaliar(oferta,r.km,r.min,r.total))+'<button class="b" id="rReg" style="margin-top:8px">Registrar esta corrida</button>':''}
+function dAval(){if(!$('rA'))return;const r=contaRota(rotas[sel]);$('rA').innerHTML=oferta?htmlAval(semaforo(oferta,r.km,r.min,r.total))+'<button class="b" id="rReg" style="margin-top:8px">Registrar esta corrida</button>':''}
 $('res').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r){sel=+b.dataset.r;pintar();dRes()}else if(b.id==='rNav')iniciarNav();else if(b.id==='rVei')formVeic({});else if(b.id==='rReg'){const r=contaRota(rotas[sel]);formCorrida({km:+r.km.toFixed(1),min:Math.round(r.min),valor:oferta,pedagio,de:pontos[0].nome,para:pontos.at(-1).nome})}};
 $('res').onchange=e=>{const t=e.target;if(t.id==='rV'){S.ativo=t.value;salvar();dRes()}else if(t.id==='rC'){S.comb=t.value;salvar();dRes()}else if(t.id==='rVolta'){volta=t.checked;dRes()}else if(t.id==='rP'){pedagio=lerNum(t.value);dRes()}};
 $('res').oninput=e=>{if(e.target.id==='rO'){oferta=lerNum(e.target.value);dAval()}};
@@ -3318,6 +3316,73 @@ $('bCalc').onclick=()=>tracar();
 const abrir=()=>$('sheet').classList.remove('min');$('puxa').onclick=()=>$('sheet').classList.toggle('min');
 $('favs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=S.favs.find(x=>x.id===b.dataset.f);pontos[pontos.length-1]={...f};mudouPontos()};
 function dMapa(){dPontos();$('favs').hidden=!S.favs.length;$('favs').innerHTML=S.favs.map(f=>`<button class="b" data-f="${f.id}">${esc(f.nome)}</button>`).join('');dRes();marcas();modo()}
+/* ===== Semáforo de ofertas ===== */
+const COR={v:['VALE A PENA','sv'],a:['NA MÉDIA','sa'],r:['NÃO COMPENSA','sr'],n:['DEFINA SUAS FAIXAS','sn']};
+/* cada critério ganha uma cor e o pior deles decide; o amarelo começa em 80% da meta se não for definido */
+function semaforo(valor,km,min,cst,ex={}){const m=S.metas,h=min/60,lucro=valor-cst,pk=km?valor/km:0,ph=h?lucro/h:0,pm=min?valor/min:0,mot=[];let pior=-1;
+  const nota=(x,verde,am,nome)=>{if(!verde)return;const a=am||verde*.8,c=x>=verde?0:x>=a?1:2;pior=Math.max(pior,c);if(c)mot.push(`${nome} ${c===2?'abaixo do seu mínimo':'abaixo da meta'}`)};
+  nota(pk,m.km,m.kmA,'Valor por km');nota(ph,m.hora,m.horaA,'Lucro por hora');
+  if(lucro<=0){pior=2;mot.unshift('A corrida dá prejuízo')}
+  if(m.nota&&ex.nota&&ex.nota<m.nota){pior=Math.max(pior,1);mot.push(`Passageiro com nota ${nf(ex.nota,2)}`)}
+  if(ex.risco){pior=2;mot.unshift(`Endereço da sua lista de risco: ${ex.risco}`)}
+  return{cor:pior<0?'n':'var'[pior],lucro,pk,ph,pm,mot}}
+/* lê o texto copiado da tela (Uber, 99, inDrive) */
+function lerOferta(txt){const t=String(txt).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' '),o={valor:0,kmB:0,minB:0,km:0,min:0,nota:0,app:''};
+  const P=[],num=s=>+s.replace(',','.');let m;
+  const re=/(?:(\d{1,2}) ?h(?:oras?|rs?)?\.?\s*(?:e )?)?(?:(\d{1,3}) ?min(?:utos?|s)?\.?)?(?:[ •·\-–,]*|\s*[([] ?)(\d{1,3}(?:[.,]\d{1,2})?) ?(km|m)\b(?!\/|in)/gi;
+  while(m=re.exec(t))if(m[1]||m[2])P.push({i:m.index,min:(+m[1]||0)*60+(+m[2]||0),km:/^km$/i.test(m[4])?num(m[3]):num(m[3])/1000});
+  if(!P.length){const r2=/(\d{1,3}(?:[.,]\d{1,2})?) ?(km|m)\b(?:[ •·\-–,]*|\s*[([] ?)(?:(\d{1,2}) ?h(?:oras?|rs?)?\.?\s*(?:e )?)?(\d{1,3}) ?min/gi;while(m=r2.exec(t))P.push({i:m.index,min:(+m[3]||0)*60+ +m[4],km:/^km$/i.test(m[2])?num(m[1]):num(m[1])/1000})}
+  if(P.length>1){o.kmB=P[0].km;o.minB=P[0].min;P.slice(1).forEach(p=>{o.km+=p.km;o.min+=p.min})}else if(P.length){o.km=P[0].km;o.min=P[0].min}
+  o.km=+o.km.toFixed(2);const V=[],rv=/(\+ ?)?R\$ ?(\d{1,3}(?:\.\d{3})+,\d{2}|\d+(?:[.,]\d{1,2})?)( ?\/ ?(?:km|h|min))?/gi;
+  while(m=rv.exec(t))if(!m[1]&&!m[3]){const v=lerNum(m[2]);if(v)V.push({i:m.index,v})}
+  /* a tela também mostra ganhos do dia: vale o último preço antes do primeiro trecho */
+  const p0=P[0]?.i??Infinity;o.valor=(V.filter(x=>x.i<p0).at(-1)||V[0])?.v||0;
+  const tn=t.replace(/R\$ ?[\d.,]+/g,' '),n=tn.match(/(?:[★⭐*] ?)([1-5][.,]\d{1,2})\b/)||tn.match(/(?:^|[\s(])([45][.,]\d{2})(?=[\s)★⭐*]|$)(?! ?(?:km|min|m\b))/m);if(n)o.nota=num(n[1]);
+  const b=limpa(t);o.app=/\buber|\bcomfort\b|\bflash\b/.test(b)?'Uber':/indrive/.test(b)?'inDrive':/\b99|\bpop\b|expresso/.test(b)?'99':'';
+  o.risco=riscoEm(t);return o}
+const riscoEm=t=>{const b=` ${limpa(t).replace(/[^a-z0-9]+/g,' ')} `;return(S.metas.risco||'').split(/[,;\n]/).map(x=>x.trim()).filter(x=>x.length>2).find(x=>b.includes(` ${limpa(x).replace(/[^a-z0-9]+/g,' ').trim()} `))||''};
+const ofVazia=()=>({app:'Uber',valor:0,kmB:0,minB:0,km:0,min:0,nota:0,risco:''});
+let O=ofVazia();
+const contaOf=()=>{const km=O.kmB+O.km,min=O.minB+O.min,c=km?custo(km,min):null;return{km,min,c,...semaforo(O.valor,km,min,c?c.total:0,O)}};
+function dOfertas(){const v=veic(),q=(i,l,x,p)=>`<label>${l}<input id="${i}" inputmode="decimal" autocomplete="off" value="${paraCampo(x||'')}" placeholder="${p||''}"></label>`;
+  $('cOfertas').innerHTML=`<div id="oS" aria-live="polite"></div>
+  <div class="chips">${['Uber','99','inDrive'].map(a=>`<button class="b" data-app="${a}" aria-pressed="${a===O.app}">${a}</button>`).join('')}</div>
+  <div class="duas">${q('oV','Valor (R$)',O.valor)}${q('oN','Nota do passageiro',O.nota,'Opcional')}${q('oKB','Km até o passageiro',O.kmB)}${q('oMB','Min até o passageiro',O.minB)}${q('oK','Km da viagem',O.km)}${q('oM','Min da viagem',O.min)}</div>
+  <div class="row"><button class="b p g" id="oA">Aceitei</button><button class="b g" id="oR">Recusei</button><button class="b" id="oL">Limpar</button></div>
+  <label>Ou cole o texto da oferta<textarea id="oT" rows="2" placeholder="Copie o texto do print e cole aqui"></textarea></label>
+  ${v?'':'<div class="vazio"><p>Cadastre seu carro para descontar o combustível.</p><button class="b p" id="oC">Pesquisar meu carro</button></div>'}
+  <div class="sec"><h2>Minhas faixas</h2><button class="b" id="oF">Alterar</button></div>${faixas()}
+  ${htmlAtalho()}
+  ${hist()}`;dSem()}
+function dSem(){const r=contaOf(),ok=O.valor&&r.km&&r.min,[t,c]=ok?COR[r.cor]:['Preencha valor, km e minutos','sn'];
+  $('oS').className='sem '+c;$('oS').innerHTML=`<div class="res">${t}</div><div class="nums"><div><b>${ok?nf(r.pk,2):'–'}</b><span>R$ por km</span></div><div><b>${ok?nf(r.ph,0):'–'}</b><span>lucro/hora</span></div><div><b>${ok?nf(r.pm,2):'–'}</b><span>R$ por min</span></div><div><b>${ok?nf(r.lucro,2):'–'}</b><span>lucro R$</span></div></div>${ok&&r.mot.length?`<p>${esc(r.mot.join('. '))}.</p>`:''}`;
+  $('oA').disabled=$('oR').disabled=!ok}
+function faixas(){const m=S.metas,l=(n,v,a)=>`<dt>${n}</dt><dd>${v?`verde a partir de ${rs(v)}, vermelho abaixo de ${rs(a||v*.8)}`:'sem faixa'}</dd>`;return`<dl class="fx">${l('Valor por km',m.km,m.kmA)}${l('Lucro por hora',m.hora,m.horaA)}<dt>Nota mínima do passageiro</dt><dd>${m.nota?nf(m.nota,2):'sem mínimo'}</dd><dt>Endereços de risco</dt><dd>${m.risco?esc(m.risco):'nenhum'}</dd></dl>`}
+function hist(){const l=S.ofertas.slice().sort((a,b)=>b.q-a.q);if(!l.length)return'<p class="hint">As ofertas que você marcar como aceitas ou recusadas aparecem aqui, com a comparação entre os aplicativos.</p>';
+  const ap=['Uber','99','inDrive'].map(a=>{const x=l.filter(o=>o.app===a);return{a,n:x.length,pk:soma(x,o=>o.km)?soma(x,o=>o.valor)/soma(x,o=>o.km):0,v:x.filter(o=>o.cor==='v').length}}).filter(x=>x.n),mx=Math.max(...ap.map(x=>x.pk));
+  return`<div class="sec"><h2>Quem oferece mais por km</h2></div>${ap.map(x=>`<div><div style="display:flex;justify-content:space-between"><b>${x.a}</b><span><b>${rs(x.pk)}</b>/km</span></div><div class="barra" style="margin:3px 0;background:var(--fill)"><i style="width:${x.pk/mx*100}%"></i></div><small>${x.n} ${x.n>1?'ofertas':'oferta'}, ${x.v} no verde</small></div>`).join('')}
+  <div class="sec"><h2>Últimas ofertas</h2></div><ul>${l.slice(0,40).map(o=>`<li><button class="it" data-o="${o.id}"><b><i class="pto ${COR[o.cor][1]}"></i>${esc(o.app)} • ${rs(o.valor)}</b><b>${rs(o.km?o.valor/o.km:0)}/km</b><span>${dataBR(o.dia)} ${esc(o.hora)} • ${nf(o.km)} km • ${o.min} min</span><span>${o.aceita?'aceita':'recusada'}</span></button></li>`).join('')}</ul>`}
+function guardaOf(aceita){if(!pronto){toast('Espere seus dados carregarem.');return}const r=contaOf(),d=new Date();
+  S.ofertas.push({id:id(),q:Date.now(),dia:diaDe(d),hora:horaDe(d),app:O.app,valor:O.valor,km:+r.km.toFixed(2),min:r.min,nota:O.nota,cor:r.cor,aceita});if(S.ofertas.length>500)S.ofertas=S.ofertas.sort((a,b)=>a.q-b.q).slice(-500);
+  const c={valor:O.valor,km:+r.km.toFixed(1),min:Math.round(r.min),app:O.app,pag:'App',_nota:'Números da oferta. Se preferir, salve agora e ajuste os km no fim da corrida.'};O={...ofVazia(),app:O.app};salvar();dOfertas();$('v-ofertas').scrollTop=0;if(aceita)formCorrida(c);else toast('Oferta recusada guardada no histórico.')}
+function usaTexto(t){const o=lerOferta(t);if(!o.valor&&!o.km){toast('Não encontrei os números da oferta nesse texto.');return false}O={...ofVazia(),...o,app:o.app||O.app};dOfertas();$('v-ofertas').scrollTop=0;if(!o.valor||!o.km||!o.min)toast('Faltou algum número. Confira os campos.');return true}
+$('cOfertas').oninput=e=>{const k={oV:'valor',oN:'nota',oKB:'kmB',oMB:'minB',oK:'km',oM:'min'}[e.target.id];if(k){O[k]=lerNum(e.target.value);dSem()}else if(e.target.id==='oT'&&e.target.value.trim().length>8)usaTexto(e.target.value)};
+$('cOfertas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.id;
+  if(b.dataset.app){O.app=b.dataset.app;dOfertas()}else if(i==='oA'||i==='oR')guardaOf(i==='oA');else if(i==='oL'){O={...ofVazia(),app:O.app};dOfertas()}else if(i==='oC')formVeic({});else if(i==='oF')formFaixas();
+  else if(i==='oK2')navigator.clipboard.writeText(linkAtalho()).then(()=>toast('Link copiado.'),()=>toast('Não foi possível copiar.'));
+  else if(b.dataset.o){const o=S.ofertas.find(x=>x.id===b.dataset.o);form('Oferta',[{t:'txt',l:`${o.app}, ${rs(o.valor)}, ${nf(o.km)} km, ${o.min} min`},{k:'aceita',l:'Aceitei esta corrida',t:'ck'}],o,r=>{o.aceita=r.aceita},()=>{S.ofertas=S.ofertas.filter(x=>x!==o)})}};
+function formFaixas(){form('Minhas faixas e metas',[{t:'txt',l:'Verde é a sua meta e vermelho é o que você não aceita. Entre os dois fica amarelo. O km inclui o caminho até o passageiro.'},{k:'km',l:'R$ por km: verde a partir de',t:'num',m:1},{k:'kmA',l:'R$ por km: vermelho abaixo de',t:'num',m:1},{k:'hora',l:'Lucro por hora: verde a partir de',t:'num',m:1},{k:'horaA',l:'Lucro por hora: vermelho abaixo de',t:'num',m:1},{k:'nota',l:'Nota mínima do passageiro',t:'num',p:'Ex.: 4,70'},{k:'risco',l:'Ruas ou bairros de risco, separados por vírgula'},{k:'dia',l:'Meta de lucro por dia (R$)',t:'num',m:1},{k:'dias',l:'Dias trabalhados por mês',t:'int',m:1}],S.metas,r=>{if(r.kmA>r.km||r.horaA>r.hora)return'O vermelho precisa ser menor que o verde.';S.metas={...r,dias:r.dias||24}})}
+/* ===== Atalho do iPhone: captura a tela, extrai o texto e abre este endereço com #...&oferta=TEXTO =====
+   O link leva junto as faixas e o custo do carro, porque o Safari e o ícone da tela inicial guardam dados separados. */
+function linkAtalho(){const v=veic(),c=v&&combAtivo(v),m=S.metas,k={m:{km:m.km,kmA:m.kmA,hora:m.hora,horaA:m.horaA,nota:m.nota,risco:m.risco,dia:m.dia,dias:m.dias}};if(v)k.v={nome:v.nome,desgaste:v.desgaste,comb:c,cons:v.cons[c],preco:S.precos[c]||0};
+  return location.origin+location.pathname+'#c='+btoa(unescape(encodeURIComponent(JSON.stringify(k)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'&oferta='}
+const htmlAtalho=()=>`<details><summary>Ler a oferta com um toque no iPhone</summary><div style="display:grid;gap:10px"><p class="hint">Primeiro cadastre o carro e as faixas. Depois copie o seu link e monte o atalho uma vez:</p><button class="b p full" id="oK2">Copiar meu link</button><ol><li>No app Atalhos, toque em + e adicione estas ações, nesta ordem.</li><li><b>Fazer Captura de Tela</b> (ou Capturar a tela).</li><li><b>Extrair Texto da Imagem</b>.</li><li><b>Codificar URL</b>, com o texto extraído.</li><li><b>Texto</b>: cole o seu link e, no fim, sem espaço, insira a variável Texto Codificado.</li><li><b>Abrir URLs</b>, com esse Texto.</li><li>Em Ajustes, Acessibilidade, Toque, Tocar Atrás, escolha o atalho.</li></ol><p class="hint">Quando a oferta aparecer, toque duas vezes atrás do iPhone. A avaliação abre no Safari; volte para a Uber ou a 99 pelo canto de cima da tela. Se mudar o carro, o preço ou as faixas, copie o link de novo. Use com o carro parado.</p></div></details>`;
+function lerLink(){const h=location.hash;if(!/oferta=/.test(h))return false;const c=h.match(/[#&]c=([\w-]+)/),t=h.slice(h.indexOf('oferta=')+7);history.replaceState(null,'',location.pathname+location.search);
+  try{if(c){const k=JSON.parse(decodeURIComponent(escape(atob(c[1].replace(/-/g,'+').replace(/_/g,'/'))))),at=S.veiculos[0];
+    if(k.m&&(!S.veiculos.length||at?.atalho)){const n=['km','kmA','hora','horaA','nota','dia','dias'],M={risco:String(k.m.risco||'')};n.forEach(x=>M[x]=+k.m[x]||0);S.metas=M;
+      if(k.v&&COMB[k.v.comb]){const cb=k.v.comb;S.veiculos=[{id:'atalho',atalho:1,nome:String(k.v.nome),desgaste:+k.v.desgaste||0,cons:{[cb]:{cid:+k.v.cons?.cid||0,est:+k.v.cons?.est||0}},manut:[]}];S.ativo='atalho';S.comb=cb;S.precos={...S.precos,[cb]:+k.v.preco||0}}salvar()}}}catch(e){}
+  let x=t;try{x=decodeURIComponent(t.replace(/\+/g,'%20'))}catch(e){}ir('ofertas');usaTexto(x);return true}
+
 /* ===== Corridas ===== */
 let per='dia';const APPS=['Particular','Uber','99','inDrive','Outro'];
 const hoje=()=>diaDe(new Date());
@@ -4546,7 +4611,6 @@ const PERTO=['Posto de combustível','Posto com GNV','Eletroposto','Banheiro pú
 const FONE=[['190','Polícia Militar'],['192','SAMU'],['193','Bombeiros'],['191','Polícia Rodoviária Federal']];
 function dMais(){const v=veic(),k=v?.cons||{},raz=k.etanol&&k.gasolina?(k.etanol.cid||k.etanol.est)/(k.gasolina.cid||k.gasolina.est):.7,m=S.metas;
   $('cMais').innerHTML=`<h1>Ferramentas</h1>
-  <div class="sec"><h2>Essa corrida compensa?</h2></div><div class="duas"><label>Valor (R$)<input id="qV" inputmode="decimal"></label><label>Tempo total (min)<input id="qM" inputmode="numeric"></label><label>Km até o passageiro<input id="qB" inputmode="decimal"></label><label>Km da corrida<input id="qK" inputmode="decimal"></label></div><div id="qR">${v?'':'<p class="hint">Cadastre um veículo para descontar o combustível.</p>'}</div>
   <div class="sec"><h2>Minhas metas</h2><button class="b" id="mM">Alterar</button></div><dl><dt>Lucro por dia</dt><dd>${m.dia?rs(m.dia):'sem meta'}</dd><dt>Mínimo por km (valor da corrida)</dt><dd>${m.km?rs(m.km):'sem meta'}</dd><dt>Lucro mínimo por hora</dt><dd>${m.hora?rs(m.hora):'sem meta'}</dd></dl>
   <div class="sec"><h2>Etanol ou gasolina?</h2></div><div class="duas"><label>Etanol (R$)<input id="eE" inputmode="decimal" value="${paraCampo(S.precos.etanol||'')}"></label><label>Gasolina (R$)<input id="eG" inputmode="decimal" value="${paraCampo(S.precos.gasolina||'')}"></label></div><div id="eR" data-r="${raz}"></div>
   <div class="sec"><h2>Cobrar com Pix</h2></div>${S.pix.chave?`<div class="duas"><label>Valor (R$)<input id="xV" inputmode="decimal" placeholder="Em branco: livre"></label><button class="b p" id="xG">Gerar QR Code</button></div><div id="xR"></div><button class="b" id="xC">Alterar chave Pix</button>`:'<p class="hint">Cadastre sua chave e mostre o QR Code na tela para o passageiro pagar. A chave fica só neste aparelho.</p><button class="b" id="xC">Cadastrar chave Pix</button>'}
@@ -4556,11 +4620,10 @@ function dMais(){const v=veic(),k=v?.cons||{},raz=k.etanol&&k.gasolina?(k.etanol
   <div class="sec"><h2>Aparência e dados</h2></div><label>Tema<select id="tT"><option value="auto">Igual ao celular</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><p class="hint">Tudo fica guardado só neste aparelho. Limpar os dados do navegador apaga os registros, então faça backup toda semana.</p><div class="row"><button class="b p g" id="bS">Fazer backup</button><button class="b g" id="bR">Restaurar backup</button><input type="file" id="bF" accept=".json,application/json" hidden></div>
   <p class="hint">Mapas © OpenStreetMap. Rotas por OSRM, busca por Photon e Nominatim. Sem trânsito ao vivo: em horário de pico, confira no Waze ou no Google Maps.</p>`;$('tT').value=S.tema;dEta()}
 function dEta(){const a=lerNum($('eE').value),g=lerNum($('eG').value),r=+$('eR').dataset.r;$('eR').innerHTML=a&&g?`<p class="res boa">Abasteça com ${a/g<=r?'etanol':'gasolina'}</p><small>Etanol custa ${nf(a/g*100,0)}% da gasolina. ${veic()?.cons?.etanol&&veic()?.cons?.gasolina?'No seu carro':'Na regra geral'}, compensa até ${nf(r*100,0)}%.</small>`:'<p class="hint">Digite os dois preços do posto.</p>'}
-function dQ(){const val=lerNum($('qV').value),km=lerNum($('qK').value)+lerNum($('qB').value),min=lerNum($('qM').value);if(!val||!km||!min){$('qR').innerHTML='';return}const c=custo(km,min);$('qR').innerHTML=htmlAval(avaliar(val,km,min,c?c.total:0))}
-$('cMais').oninput=e=>{const i=e.target.id;if(i[0]==='q')dQ();else if(i==='eE'||i==='eG')dEta()};
+$('cMais').oninput=e=>{const i=e.target.id;if(i==='eE'||i==='eG')dEta()};
 $('cMais').onchange=e=>{if(e.target.id==='tT'){S.tema=e.target.value;salvar();tema()}else if(e.target.id==='bF'&&e.target.files[0])e.target.files[0].text().then(t=>{const n=JSON.parse(t);if(n?.v!==1||!Array.isArray(n.corridas)||!Array.isArray(n.veiculos))throw 0;form('Restaurar backup',[{t:'txt',l:`O arquivo tem ${n.veiculos.length} veículo(s) e ${n.corridas.length} corrida(s). Ele substitui tudo o que está neste aparelho.`}],{},()=>{S={...vazio(),...n,medidor:null};tema()})}).catch(()=>toast('Este arquivo não é um backup do Copiloto.'))};
 $('cMais').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='mM')form('Minhas metas',[{k:'dia',l:'Lucro por dia (R$)',t:'num'},{k:'km',l:'Mínimo por km (R$)',t:'num',m:1},{k:'hora',l:'Lucro por hora (R$)',t:'num',m:1},{k:'dias',l:'Dias trabalhados por mês',t:'int'}],S.metas,r=>{S.metas={...r,dias:r.dias||24}});
+  if(b.id==='mM')formFaixas();
   else if(b.id==='xC')form('Chave Pix',[{k:'chave',l:'Chave',r:1,p:'Celular com +55, e-mail, CPF ou aleatória'},{k:'nome',l:'Seu nome',r:1},{k:'cidade',l:'Cidade',r:1},{t:'txt',l:'Teste com um valor baixo antes de usar com passageiros.'}],S.pix,r=>{S.pix=r});
   else if(b.id==='xG'){const val=lerNum($('xV').value),t=pix(S.pix,val),q=qrcode(0,'M');q.addData(t);q.make();$('xR').innerHTML=`<div style="background:#fff;padding:8px;border-radius:12px;max-width:280px;margin:auto">${q.createSvgTag({cellSize:4,margin:8,scalable:true})}</div><p style="text-align:center;font-weight:700">${val?rs(val):'Valor livre'} para ${esc(S.pix.nome)}</p><button class="b full" id="xP">Copiar código Pix</button>`;$('xP').onclick=()=>navigator.clipboard.writeText(t).then(()=>toast('Código copiado.'),()=>toast('Não foi possível copiar.'))}
   else if(b.id==='sL'){ligarGPS();const f=()=>{const u=`https://www.google.com/maps?q=${eu.lat.toFixed(6)},${eu.lng.toFixed(6)}`,t='Estou aqui agora: '+u;if(navigator.share)navigator.share({text:t}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(t)};if(eu)f();else{toast('Buscando o GPS. Toque de novo em alguns segundos.')}}
@@ -4572,7 +4635,7 @@ function pix(p,valor){const f=(i,v)=>i+p2(v.length)+v,l=(s,n)=>s.normalize('NFD'
   let s=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',k))+f('52','0000')+f('53','986')+(valor?f('54',valor.toFixed(2)):'')+f('58','BR')+f('59',l(p.nome,25))+f('60',l(p.cidade,15))+f('62',f('05','***'))+'6304';
   let c=0xffff;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?(c<<1^0x1021)&0xffff:c<<1&0xffff}return s+c.toString(16).toUpperCase().padStart(4,'0')}
 /* ===== Início ===== */
-ir('mapa');if(S.medidor){toast('Medição da corrida retomada.');ligarGPS()}
+ir('mapa');addEventListener('hashchange',lerLink);if(lerLink());else if(S.medidor){toast('Medição da corrida retomada.');ligarGPS()}
 else if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')ligarGPS()}).catch(()=>{});
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
